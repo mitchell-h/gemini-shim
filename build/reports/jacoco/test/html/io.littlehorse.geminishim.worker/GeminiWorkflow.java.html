@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeminiWorkflow.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gemini-shim</a> &gt; <a href="index.source.html" class="el_package">io.littlehorse.geminishim.worker</a> &gt; <span class="el_source">GeminiWorkflow.java</span></div><h1>GeminiWorkflow.java</h1><pre class="source lang-java linenums">package io.littlehorse.geminishim.worker;
+
+import io.littlehorse.sdk.wfsdk.WfRunVariable;
+import io.littlehorse.sdk.wfsdk.WorkflowThread;
+
+<span class="nc" id="L6">public class GeminiWorkflow {</span>
+    public static final String WF_NAME = &quot;gemini-chat&quot;;
+
+    public void defineWorkflow(WorkflowThread wf) {
+        // Define input variables for the workflow
+<span class="nc" id="L11">        WfRunVariable prompt = wf.addVariable(&quot;prompt&quot;, String.class).searchable();</span>
+<span class="nc" id="L12">        WfRunVariable apiKey = wf.addVariable(&quot;apiKey&quot;, String.class);</span>
+<span class="nc" id="L13">        WfRunVariable model = wf.addVariable(&quot;model&quot;, String.class);</span>
+
+        // Define a variable to hold the output response
+<span class="nc" id="L16">        WfRunVariable response = wf.addVariable(&quot;response&quot;, String.class);</span>
+
+        // Execute the helper task, passing in the workflow variables
+        // Assign the output of the task to the 'response' variable
+<span class="nc" id="L20">        response.assign(wf.execute(&quot;chat-with-gemini&quot;, prompt, apiKey, model));</span>
+<span class="nc" id="L21">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

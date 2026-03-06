@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.littlehorse.geminishim.worker.GeminiTaskIntegrationTest" tests="2" skipped="2" failures="0" errors="0" timestamp="2026-03-06T17:09:35.425Z" hostname="mitch-mbp14.local" time="0.001">
+  <properties/>
+  <testcase name="testMockWireMockIsReachableFromWorker()" classname="io.littlehorse.geminishim.worker.GeminiTaskIntegrationTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="testWorkerRegistersTaskDefinitionSuccessfully()" classname="io.littlehorse.geminishim.worker.GeminiTaskIntegrationTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

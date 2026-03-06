@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeminiWorkerMain.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gemini-shim</a> &gt; <a href="index.source.html" class="el_package">io.littlehorse.geminishim.worker</a> &gt; <span class="el_source">GeminiWorkerMain.java</span></div><h1>GeminiWorkerMain.java</h1><pre class="source lang-java linenums">package io.littlehorse.geminishim.worker;
+
+import io.littlehorse.sdk.common.config.LHConfig;
+import io.littlehorse.sdk.worker.LHTaskWorker;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+<span class="nc" id="L8">public class GeminiWorkerMain {</span>
+<span class="nc" id="L9">    private static final Logger log = LoggerFactory.getLogger(GeminiWorkerMain.class);</span>
+
+    public static void main(String[] args) {
+<span class="nc" id="L12">        log.info(&quot;Starting Gemini Task Worker...&quot;);</span>
+
+        // LHConfig will automatically pick up configuration from environment variables
+        // such as LH_ADDRESS, etc.
+<span class="nc" id="L16">        LHConfig config = new LHConfig();</span>
+
+        // 1. Register the Workflow Specification
+        try {
+<span class="nc" id="L20">            io.littlehorse.sdk.wfsdk.Workflow wf = io.littlehorse.sdk.wfsdk.Workflow.newWorkflow(</span>
+                    GeminiWorkflow.WF_NAME,
+                    new GeminiWorkflow()::defineWorkflow);
+<span class="nc" id="L23">            wf.registerWfSpec(config.getBlockingStub());</span>
+<span class="nc" id="L24">            log.info(&quot;Registered GeminiWorkflow with LittleHorse server!&quot;);</span>
+<span class="nc" id="L25">        } catch (Exception e) {</span>
+<span class="nc" id="L26">            log.warn(&quot;Could not register Workflow (is LittleHorse running?): {}&quot;, e.getMessage());</span>
+<span class="nc" id="L27">        }</span>
+
+        // 2. Initialize the worker with our task method
+<span class="nc" id="L30">        LHTaskWorker worker = new LHTaskWorker(new GeminiTask(), &quot;gemini-task-worker&quot;, config);</span>
+
+        // 3. Register shutting down hook
+<span class="nc" id="L33">        Runtime.getRuntime().addShutdownHook(new Thread(() -&gt; {</span>
+<span class="nc" id="L34">            log.info(&quot;Shutting down Gemini Task Worker...&quot;);</span>
+<span class="nc" id="L35">            worker.close();</span>
+<span class="nc" id="L36">        }));</span>
+
+        // Start polling for tasks
+<span class="nc" id="L39">        worker.start();</span>
+<span class="nc" id="L40">        log.info(&quot;Gemini Task Worker is now polling for tasks.&quot;);</span>
+<span class="nc" id="L41">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

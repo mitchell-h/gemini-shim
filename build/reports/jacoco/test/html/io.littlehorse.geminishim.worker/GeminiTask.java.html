@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeminiTask.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gemini-shim</a> &gt; <a href="index.source.html" class="el_package">io.littlehorse.geminishim.worker</a> &gt; <span class="el_source">GeminiTask.java</span></div><h1>GeminiTask.java</h1><pre class="source lang-java linenums">package io.littlehorse.geminishim.worker;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.littlehorse.geminishim.model.GeminiTaskRequest;
+import io.littlehorse.geminishim.model.GeminiTaskResponse;
+import io.littlehorse.sdk.worker.LHTaskMethod;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+// Note: Using standard HTTP client to proxy JSON natively to the google genai REST API might be more flexible 
+// than forcing Jackson JsonNode through the generated Java SDK models which often expect rigid typed objects. 
+// Given the user wants to &quot;use the data structure that Gemini expects and returns&quot;, passing raw JSON is safest.
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
+<span class="fc" id="L21">public class GeminiTask {</span>
+<span class="fc" id="L22">    private static final Logger log = LoggerFactory.getLogger(GeminiTask.class);</span>
+<span class="fc" id="L23">    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()</span>
+<span class="fc" id="L24">            .connectTimeout(Duration.ofSeconds(10))</span>
+<span class="fc" id="L25">            .build();</span>
+<span class="fc" id="L26">    private static final ObjectMapper MAPPER = new ObjectMapper()</span>
+<span class="fc" id="L27">            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);</span>
+
+<span class="fc" id="L29">    static String GEMINI_API_BASE = &quot;https://generativelanguage.googleapis.com/v1beta/models/&quot;;</span>
+
+    @LHTaskMethod(&quot;generate-content&quot;)
+    public GeminiTaskResponse generateContent(GeminiTaskRequest request) {
+<span class="fc bfc" id="L33" title="All 4 branches covered.">        if (request.getApiKey() == null || request.getApiKey().isBlank()) {</span>
+<span class="fc" id="L34">            throw new IllegalArgumentException(&quot;API Key is required&quot;);</span>
+        }
+<span class="fc bfc" id="L36" title="All 4 branches covered.">        if (request.getModel() == null || request.getModel().isBlank()) {</span>
+<span class="fc" id="L37">            throw new IllegalArgumentException(&quot;Target Model is required (e.g., 'gemini-2.5-flash')&quot;);</span>
+        }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (request.getRequestPayload() == null) {</span>
+<span class="fc" id="L40">            throw new IllegalArgumentException(&quot;Request payload is required&quot;);</span>
+        }
+
+        try {
+            // Construct the endpoint URL for the designated model
+            // E.g.,
+            // https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=YOUR_API_KEY
+<span class="fc" id="L47">            String url = GEMINI_API_BASE + request.getModel() + &quot;:generateContent?key=&quot; + request.getApiKey();</span>
+
+            // Serialize the request payload provided by the user
+<span class="fc" id="L50">            String requestBody = MAPPER.writeValueAsString(request.getRequestPayload());</span>
+<span class="fc" id="L51">            log.info(&quot;Sending request to Gemini Model: {}&quot;, request.getModel());</span>
+
+<span class="fc" id="L53">            HttpRequest httpRequest = HttpRequest.newBuilder()</span>
+<span class="fc" id="L54">                    .uri(URI.create(url))</span>
+<span class="fc" id="L55">                    .header(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="fc" id="L56">                    .POST(HttpRequest.BodyPublishers.ofString(requestBody))</span>
+<span class="fc" id="L57">                    .build();</span>
+
+            // Execute the request
+<span class="fc" id="L60">            HttpResponse&lt;String&gt; response = HTTP_CLIENT.send(httpRequest, HttpResponse.BodyHandlers.ofString());</span>
+
+<span class="fc" id="L62">            log.info(&quot;Received response from Gemini. Status code: {}&quot;, response.statusCode());</span>
+
+            // Parse the response back into a JsonNode so it matches the expected return
+            // structure
+<span class="fc" id="L66">            com.fasterxml.jackson.databind.JsonNode responseNode = MAPPER.readTree(response.body());</span>
+
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (response.statusCode() &gt;= 400) {</span>
+<span class="fc" id="L69">                log.error(&quot;Error from Gemini API: {}&quot;, response.body());</span>
+                // One might choose to throw a RuntimeException here to fail the LH task
+                // Or return it for the workflow to handle. We'll throw to triggerLH
+                // retries/failure handling.
+<span class="fc" id="L73">                throw new RuntimeException(&quot;Gemini API Error (&quot; + response.statusCode() + &quot;): &quot; + response.body());</span>
+            }
+
+<span class="fc" id="L76">            return new GeminiTaskResponse(responseNode);</span>
+
+<span class="fc" id="L78">        } catch (Exception e) {</span>
+<span class="fc" id="L79">            log.error(&quot;Failed to interact with Gemini API&quot;, e);</span>
+<span class="fc" id="L80">            throw new RuntimeException(&quot;Failed to interact with Gemini API: &quot; + e.getMessage(), e);</span>
+        }
+    }
+
+    @LHTaskMethod(&quot;chat-with-gemini&quot;)
+    public String chatWithGemini(
+            String prompt,
+            String apiKey,
+            String model) {
+
+        // Construct the raw Gemini payload structure expected by the API
+<span class="fc" id="L91">        com.fasterxml.jackson.databind.node.ObjectNode root = MAPPER.createObjectNode();</span>
+<span class="fc" id="L92">        com.fasterxml.jackson.databind.node.ArrayNode contents = root.putArray(&quot;contents&quot;);</span>
+<span class="fc" id="L93">        com.fasterxml.jackson.databind.node.ObjectNode content = contents.addObject();</span>
+<span class="fc" id="L94">        com.fasterxml.jackson.databind.node.ArrayNode parts = content.putArray(&quot;parts&quot;);</span>
+<span class="fc" id="L95">        com.fasterxml.jackson.databind.node.ObjectNode part = parts.addObject();</span>
+<span class="fc" id="L96">        part.put(&quot;text&quot;, prompt);</span>
+
+        // Call the core generateContent task logic
+<span class="fc" id="L99">        GeminiTaskRequest request = new GeminiTaskRequest();</span>
+<span class="fc" id="L100">        request.setApiKey(apiKey);</span>
+<span class="pc bpc" id="L101" title="1 of 4 branches missed.">        request.setModel(model != null &amp;&amp; !model.isBlank() ? model : &quot;gemini-2.5-flash&quot;);</span>
+<span class="fc" id="L102">        request.setRequestPayload(root);</span>
+
+<span class="fc" id="L104">        GeminiTaskResponse response = generateContent(request);</span>
+
+        // Parse and return just the text for a simpler interface
+        try {
+<span class="fc" id="L108">            return response.getResponsePayload()</span>
+<span class="fc" id="L109">                    .get(&quot;candidates&quot;).get(0)</span>
+<span class="fc" id="L110">                    .get(&quot;content&quot;)</span>
+<span class="fc" id="L111">                    .get(&quot;parts&quot;).get(0)</span>
+<span class="fc" id="L112">                    .get(&quot;text&quot;).asText();</span>
+<span class="fc" id="L113">        } catch (Exception e) {</span>
+<span class="fc" id="L114">            log.error(&quot;Error extracting text from Gemini response&quot;, e);</span>
+<span class="fc" id="L115">            return &quot;Failed to parse text from Gemini response: &quot; + response.getResponsePayload().toString();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

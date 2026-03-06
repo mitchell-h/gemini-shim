@@ -1,0 +1,6 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+gemini-shim,io.littlehorse.geminishim.model,GeminiTaskRequest,0,38,0,0,0,17,0,11,0,11
+gemini-shim,io.littlehorse.geminishim.model,GeminiTaskResponse,0,16,0,0,0,8,0,4,0,4
+gemini-shim,io.littlehorse.geminishim.worker,GeminiWorkerMain,63,0,0,0,18,0,4,0,4,0
+gemini-shim,io.littlehorse.geminishim.worker,GeminiWorkflow,44,0,0,0,7,0,2,0,2,0
+gemini-shim,io.littlehorse.geminishim.worker,GeminiTask,0,209,1,15,0,51,1,11,0,4

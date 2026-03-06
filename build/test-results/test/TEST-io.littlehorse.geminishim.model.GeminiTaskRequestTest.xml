@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.littlehorse.geminishim.model.GeminiTaskRequestTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-03-06T17:09:35.230Z" hostname="mitch-mbp14.local" time="0.143">
+  <properties/>
+  <testcase name="testGettersAndSetters()" classname="io.littlehorse.geminishim.model.GeminiTaskRequestTest" time="0.143"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeminiTaskRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gemini-shim</a> &gt; <a href="index.source.html" class="el_package">io.littlehorse.geminishim.model</a> &gt; <span class="el_source">GeminiTaskRequest.java</span></div><h1>GeminiTaskRequest.java</h1><pre class="source lang-java linenums">package io.littlehorse.geminishim.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.JsonNode;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class GeminiTaskRequest {
+
+    // Authentication
+    private String apiKey;
+
+    // Optional project ID if using vertex instead of standard gemini developer API
+    private String projectId;
+    private String location;
+
+    // Target model (e.g., &quot;gemini-2.5-flash&quot;)
+    private String model;
+
+    // The raw JSON tree representing the GenerateContentRequest body
+    // This allows users to pass anything Gemini supports (system instructions, tools, etc.)
+    private JsonNode requestPayload;
+
+<span class="fc" id="L23">    public GeminiTaskRequest() {</span>
+<span class="fc" id="L24">    }</span>
+
+    public String getApiKey() {
+<span class="fc" id="L27">        return apiKey;</span>
+    }
+
+    public void setApiKey(String apiKey) {
+<span class="fc" id="L31">        this.apiKey = apiKey;</span>
+<span class="fc" id="L32">    }</span>
+
+    public String getProjectId() {
+<span class="fc" id="L35">        return projectId;</span>
+    }
+
+    public void setProjectId(String projectId) {
+<span class="fc" id="L39">        this.projectId = projectId;</span>
+<span class="fc" id="L40">    }</span>
+
+    public String getLocation() {
+<span class="fc" id="L43">        return location;</span>
+    }
+
+    public void setLocation(String location) {
+<span class="fc" id="L47">        this.location = location;</span>
+<span class="fc" id="L48">    }</span>
+
+    public String getModel() {
+<span class="fc" id="L51">        return model;</span>
+    }
+
+    public void setModel(String model) {
+<span class="fc" id="L55">        this.model = model;</span>
+<span class="fc" id="L56">    }</span>
+
+    public JsonNode getRequestPayload() {
+<span class="fc" id="L59">        return requestPayload;</span>
+    }
+
+    public void setRequestPayload(JsonNode requestPayload) {
+<span class="fc" id="L63">        this.requestPayload = requestPayload;</span>
+<span class="fc" id="L64">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
